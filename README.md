@@ -12,6 +12,8 @@ Este repositorio reunirá todos los laboratorios del curso **Instrumentación Bi
 |---|---|---|---|
 | 1 | Acondicionamiento de señales de alta impedancia (simulador de electrodo de pH con ESP32 y buffer TL084 / LM324) | [`lab1`](lab1) | Completado |
 | 3 | Amplificador de instrumentación de tres op-amps (TL084N) y rechazo de modo común | [`lab3`](lab3) | Completado |
+| 4 | Por definir | [`lab4`](lab4) | En preparación |
+| 5 | Por definir | [`lab5`](lab5) | En preparación |
 
 ## Organización de cada laboratorio
 
