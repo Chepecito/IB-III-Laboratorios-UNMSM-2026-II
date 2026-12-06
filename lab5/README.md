@@ -37,9 +37,32 @@ La etapa de entrada amplifica la señal diferencial y deja pasar el modo común 
 | C1 / C2 | 220 nF / 100 nF |
 | Alimentación de los cuatro UniversalOpAmp2 | ±12 V |
 
-## Resultados
+## Resultados del informe
 
-Filtro: f0 = 39,742 Hz · Q = 0,7416 · fc = 41,587 Hz · retardo de grupo 5,40 ms.
+Mediciones de LTspice (`.tran 0 6 0 20u`, FFT de 1 a 6 s) según el [informe final](docs/informe/informe_laboratorio_5.pdf):
+
+| Etapa | Magnitud | Valor | Criterio de la guía |
+|---|---|---|---|
+| A – Electrodos | V(inp) pico a pico | 2,000 V | ≈ 2 V |
+| A – Electrodos | Pico R en V(inp) − V(inm) | 1,099 mV | 1,0–1,2 mV |
+| B – Amplificador de instrumentación | Vmax_ina | 1,110 V | 1,05–1,15 V |
+| B – Amplificador de instrumentación | Pico de 1 kHz en el espectro de V(ina) | −22,9 dB (valor eficaz) | pico aislado, sin 60 Hz |
+| C – Filtro | Vmax_out | 0,952 V | 0,90–1,02 V |
+| C – Filtro | Pico de 1 kHz en el espectro de V(out) | −78,2 dB | — |
+| C – Filtro | Atenuación del ruido de 1 kHz (ina − out) | 55,2 dB (ventana rectangular) · 56,03 dB (Hann) | > 30 dB |
+| C – Filtro | Picos R en V(out) | 1,1582 · 1,8104 · 2,4626 · 3,1147 · 3,7668 s | — |
+| C – Filtro | RR promedio / frecuencia cardiaca | 0,6522 s / **92,0 lpm** | asignada 92 lpm (± 1 lpm) |
+| C – Filtro | Vmax_out / (Gd · 1 mV) | 0,942 (−0,52 dB) | — |
+
+- **La interferencia de red se elimina como modo común antes de amplificar.** Si se amplificara como el ECG (1 V · 1010) saturaría el amplificador; con resistencias al 1 % el CMRR sería de unos 89 dB y quedarían unos 36 mV de 60 Hz a la salida.
+- **La diferencia de 0,8 dB en la atenuación a 1 kHz es de medición, no del circuito.** La FFT de LTspice usa ventana rectangular y la fuga espectral del ECG forma un piso de unos −96 dBV que se suma al pico de out; con ventana de Hann la atenuación es 56,03 dB, igual a la del Laboratorio 4.
+- **El filtro redondea el QRS:** el pico R llega al 94,2 % de su valor y se retrasa unos 6 ms (retardo de grupo de 5,4 ms), sin cambiar los intervalos RR. Sirve para monitoreo y frecuencia cardiaca, pero no para ECG diagnóstico (banda de 150 Hz).
+- **Digitalización:** el filtro atenúa 40 dB a partir de unos 398 Hz, así que la frecuencia de muestreo mínima es de unos 800 Hz (se recomienda 1–2 kHz).
+- **Verificación en ngspice:** una reproducción independiente coincidió con LTspice en todas las magnitudes.
+
+## Verificación con `analysis.py`
+
+Filtro: f0 = 39,742 Hz · Q = 0,7416 · fc = 41,587 Hz · retardo de grupo 5,40 ms. Los valores de picos están en amplitud pico (dBV), por eso difieren en 3 dB de los del espectro de LTspice en valor eficaz.
 
 | Magnitud | Valor |
 |---|---|
@@ -72,8 +95,10 @@ Con Q = 1 el timbrado supera los 50 µV que la norma IEC 60601-2-25 admite en el
 ## Estructura
 
 ```
-sim/Lab5_G09_final.asc                Esquemático de LTspice de la cadena completa
+sim/Lab5_G09.asc                      Esquemático de LTspice de la cadena completa (versión final: ruido de 1 kHz y directivas .meas)
+sim/version_inicial_100kHz/           Primera versión del esquemático, con V_NOISE = SINE(0 0.1m 100k): .asc, .net, .log, .op.raw, .fft y .plt
 data/ECG_G09.txt                      ECG sintético del grupo (6 s, 92 lpm, pico R de 1 mV)
+docs/informe/informe_laboratorio_5.pdf   Informe final del grupo
 analysis.py                           Verificación de la cadena, FFT, RR/FC y figuras
 docs/capturas/                        Capturas de LTspice usadas como evidencia en el informe
 docs/figuras/Fig_notch_60Hz_G09.png   Figura 11: red doble T y respuesta del notch
@@ -106,7 +131,12 @@ El esquemático trae las directivas `.meas` que reemplazaron la lectura con curs
 
 Una salvedad sobre `rpk_diff`: el registro devuelve 1,0099 mV, pero `Vmax_ina / Gd` da 1,0989 mV y el recálculo coincide con esto último. La directiva conviene escribirla como `.meas TRAN Rpk_diff MAX V(inp,inm) FROM 1 TO 6`, con la forma de dos nodos, en lugar de la resta `V(inp)-V(inm)`.
 
+## Versión inicial del esquemático (100 kHz)
+
+En la primera versión del esquemático la fuente `V_NOISE` estaba configurada como `SINE(0 0.1m 100k)`, a 100 kHz en lugar del 1 kHz que pide la guía, y no tenía directivas `.meas`. Con ese error Vmax_ina salía 1,079 V y el espectro no mostraba el pico de 1 kHz. Sus archivos se conservan en [`sim/version_inicial_100kHz/`](sim/version_inicial_100kHz) como registro; los resultados del informe corresponden a la versión corregida, [`sim/Lab5_G09.asc`](sim/Lab5_G09.asc).
+
+El archivo de formas de onda de esa corrida (`Lab5_G09.raw`, 1,9 GB) no se sube porque supera el límite de 100 MB por archivo de GitHub; se regenera abriendo el `.asc` en LTspice y simulando, con `ECG_G09.txt` en la misma carpeta.
+
 ## Pendiente
 
-- `sim/Lab5_G09.cir` — netlist de ngspice usada en la verificación
-- `docs/informe/` — informe final en PDF
+- `sim/Lab5_G09.cir` — netlist de ngspice usada en la verificación (citada en la Tabla S2 del informe)

@@ -13,7 +13,7 @@ Este repositorio reunirá todos los laboratorios del curso **Instrumentación Bi
 | 1 | Acondicionamiento de señales de alta impedancia (simulador de electrodo de pH con ESP32 y buffer TL084 / LM324) | [`lab1`](lab1) | Completado |
 | 3 | Amplificador de instrumentación de tres op-amps (TL084N) y rechazo de modo común | [`lab3`](lab3) | Completado |
 | 4 | Filtro activo pasa-bajos Sallen-Key de segundo orden: respuesta en frecuencia para el filtrado de bioseñales (LTspice) | [`lab4`](lab4) | Completado |
-| 5 | Cadena de acondicionamiento de ECG en LTspice (amplificador de instrumentación + filtro Sallen-Key) | [`lab5`](lab5) | En curso |
+| 5 | Cadena de acondicionamiento de un ECG: amplificador de instrumentación y filtro activo pasa-bajos (LTspice) | [`lab5`](lab5) | Completado |
 
 ## Organización de cada laboratorio
 
