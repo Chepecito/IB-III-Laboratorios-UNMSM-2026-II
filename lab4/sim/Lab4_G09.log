@@ -1,0 +1,48 @@
+LTspice 26.0.1 for Windows
+Circuit: C:\Users\Chevilops\OneDrive\Escritorio\unElectrónica\LD1ROBLES\Lab4_G09.net
+Start Time: Sat Nov 28 23:21:23 2026
+Options:plotwinsize=0
+
+.step f=10
+solver = Normal
+Maximum thread count: 16
+tnom = 27
+temp = 27
+method = trap
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=20
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=20.7955
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=37.42839
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=45.74581
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=50
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=83.1742
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=100
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=200
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=500
+Direct Newton iteration succeeded in finding operating point.
+
+.step f=1000
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.474 seconds.
+
+Files loaded:
+C:\Users\Chevilops\OneDrive\Escritorio\unElectrónica\LD1ROBLES\Lab4_G09.net
+C:\Users\Chevilops\AppData\Local\LTspice\lib\sub\UniversalOpAmp2.lib
+
