@@ -130,13 +130,3 @@ El esquemático trae las directivas `.meas` que reemplazaron la lectura con curs
 | Frecuencia cardiaca | 92,00004 lpm | 92,000 lpm |
 
 Una salvedad sobre `rpk_diff`: el registro devuelve 1,0099 mV, pero `Vmax_ina / Gd` da 1,0989 mV y el recálculo coincide con esto último. La directiva conviene escribirla como `.meas TRAN Rpk_diff MAX V(inp,inm) FROM 1 TO 6`, con la forma de dos nodos, en lugar de la resta `V(inp)-V(inm)`.
-
-## Versión inicial del esquemático (100 kHz)
-
-En la primera versión del esquemático la fuente `V_NOISE` estaba configurada como `SINE(0 0.1m 100k)`, a 100 kHz en lugar del 1 kHz que pide la guía, y no tenía directivas `.meas`. Con ese error Vmax_ina salía 1,079 V y el espectro no mostraba el pico de 1 kHz. Sus archivos se conservan en [`sim/version_inicial_100kHz/`](sim/version_inicial_100kHz) como registro; los resultados del informe corresponden a la versión corregida, [`sim/Lab5_G09.asc`](sim/Lab5_G09.asc).
-
-El archivo de formas de onda de esa corrida (`Lab5_G09.raw`, 1,9 GB) no se sube porque supera el límite de 100 MB por archivo de GitHub; se regenera abriendo el `.asc` en LTspice y simulando, con `ECG_G09.txt` en la misma carpeta.
-
-## Pendiente
-
-- `sim/Lab5_G09.cir` — netlist de ngspice usada en la verificación (citada en la Tabla S2 del informe)
