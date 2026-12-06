@@ -1,16 +1,96 @@
-# IB III – Laboratorio 5
+# IB III – Laboratorio 5: Cadena de acondicionamiento de ECG en LTspice
 
 Instrumentación Biomédica III · Escuela Profesional de Ingeniería Biomédica · UNMSM
 
-*(En preparación: aquí se agregarán el código, los datos medidos, el esquemático, el informe y los resultados del Laboratorio 5.)*
+Grupo de Robles (G09) · R1 = R2 = 27 kΩ · frecuencia cardiaca asignada 92 lpm
 
-## Estructura prevista
+Se simula en LTspice la cadena completa de acondicionamiento de un ECG: un electrodo entrega la señal cardiaca montada sobre una interferencia de red de 60 Hz y 2 Vpp en modo común, más un ruido de 1 kHz y 0,1 mV de amplitud. Un amplificador de instrumentación de tres amplificadores operacionales (Gd = 1010) rechaza el modo común y amplifica la señal diferencial; un filtro Sallen-Key pasa-bajos de segundo orden elimina el ruido de alta frecuencia. Se miden la amplitud del pico R, la atenuación del ruido y la frecuencia cardiaca recuperada.
+
+## Objetivos
+
+- Comprobar que la interferencia de 60 Hz, mil veces mayor que el ECG, se cancela por rechazo de modo común antes de amplificar.
+- Verificar la ganancia diferencial de la cadena (Gd = 1010) sobre un pico R de 1 mV.
+- Medir con la FFT la atenuación del ruido de 1 kHz que aporta el filtro del Laboratorio 4.
+- Recuperar la frecuencia cardiaca a partir de los intervalos RR en la salida y contrastarla con la asignada.
+
+## Fundamento en breve
+
+| Concepto | Expresión |
+|---|---|
+| Ganancia diferencial (tres op-amps) | Gd = [1 + (R1a + R1b)/Rg] · (R3/R2) = 101 · 10 = 1010 |
+| Filtro Sallen-Key pasa-bajos | H(s) = 1 / (1 + s·C2(R1+R2) + s²·R1R2C1C2) |
+| Frecuencia natural y factor de calidad | f0 = 1/(2π√(R1R2C1C2)), Q = ½·√(C1/C2) |
+| Retardo de grupo en continua | τ = 1/(Q·ω0) = C2·(R1+R2) |
+| Frecuencia cardiaca | FC = 60 / RR promedio |
+
+La etapa de entrada amplifica la señal diferencial y deja pasar el modo común con ganancia unitaria; la etapa restadora cancela el modo común siempre que R3a/R2a = R3b/R2b. El filtro actúa después, sobre la señal ya amplificada, y por eso su banda de paso determina cuánto del QRS sobrevive.
+
+## Componentes del grupo G09
+
+| Elemento | Valor |
+|---|---|
+| Rg | 200 Ω |
+| R1a = R1b | 10 kΩ |
+| R2a = R2b | 10 kΩ |
+| R3a = R3b | 100 kΩ |
+| R1 = R2 del filtro | 27 kΩ |
+| C1 / C2 | 220 nF / 100 nF |
+| Alimentación de los cuatro UniversalOpAmp2 | ±12 V |
+
+## Resultados
+
+Filtro: f0 = 39,742 Hz · Q = 0,7416 · fc = 41,587 Hz · retardo de grupo 5,40 ms.
+
+| Magnitud | Valor |
+|---|---|
+| Pico R en V(inp) − V(inm) | 1,0990 mV |
+| Vmax en V(ina) | 1,1100 V |
+| Vmax en V(out) | 952,07 mV |
+| Vmax_out / (Gd · 1 mV) | 0,9426 |
+| Pico de 1 kHz en V(ina) | −19,91 dBV |
+| Pico de 1 kHz en V(out) | −76,01 dBV |
+| Atenuación del ruido de 1 kHz | −56,10 dB |
+| RR promedio | 0,652175 s |
+| Frecuencia cardiaca medida | 92,000 lpm (asignada 92) |
+
+El pico R filtrado conserva el 94,26 % de su amplitud: el corte de 41,6 Hz es adecuado para un monitor de ECG (0,5–40 Hz) pero no para un ECG diagnóstico, que exige banda hasta 150 Hz.
+
+## Cuestionario 1 — filtro notch de 60 Hz
+
+`analysis.py` también reproduce el estudio del filtro rechaza-banda sobre este mismo ECG, sin interferencia añadida, de modo que toda diferencia respecto de la señal original es distorsión introducida por el filtro.
+
+| Q | Ancho de banda | Timbrado en el segmento ST | Pérdida del pico R | Constante de tiempo |
+|---|---|---|---|---|
+| 1 | 60 Hz | 56,8 µV | 10,88 % | 5,3 ms |
+| 2 | 30 Hz | 37,0 µV | 5,39 % | 10,6 ms |
+| 5 | 12 Hz | 11,7 µV | 2,11 % | 26,5 ms |
+| 20 | 3 Hz | 6,3 µV | 0,56 % | 106,1 ms |
+| 50 | 1,2 Hz | 3,5 µV | 0,24 % | 265,3 ms |
+
+Con Q = 1 el timbrado supera los 50 µV que la norma IEC 60601-2-25 admite en el segmento ST. Subir Q lo reduce, pero estrecha la muesca hasta volverla inútil ante desviaciones de la frecuencia de red: con Q = 20 una desviación de 1 Hz deja el rechazo en −5,1 dB, mientras que con Q = 1 todavía alcanza −29,5 dB.
+
+## Estructura
 
 ```
-firmware/    Código cargado en el microcontrolador
-data/        Datos medidos (CSV)
-docs/        Guía, esquemático, diagramas, gráficas e informe
-hardware/    Proyecto KiCad
-analysis.py  Cálculos y gráficas de resultados
-README.md    Objetivos, fundamento, montaje, procedimiento y resultados
+data/ECG_G09.txt                      ECG sintético del grupo (6 s, 92 lpm, pico R de 1 mV)
+analysis.py                           Verificación de la cadena, FFT, RR/FC y figuras
+docs/figuras/Fig_notch_60Hz_G09.png   Figura 11: red doble T y respuesta del notch
+docs/figuras/Fig_notch_morfologia_G09.png   Figura 12: efecto del notch sobre el latido
 ```
+
+## Reproducir
+
+```bash
+cd lab5
+python analysis.py
+```
+
+Imprime todas las mediciones y regenera las dos figuras en `docs/figuras/`. Requiere `numpy`, `scipy` y `matplotlib`.
+
+El cálculo no usa LTspice: interpola el archivo PWL igual que la fuente del simulador, aplica Gd = 1010 y la función de transferencia del Sallen-Key, y mide sobre la ventana de 1 a 6 s que pide la guía. Sirve como verificación independiente de los valores leídos con cursores en el simulador.
+
+## Pendiente
+
+- `sim/Lab5_G09.asc` — esquemático de LTspice de la cadena completa
+- `sim/Lab5_G09.cir` — netlist de ngspice usada en la verificación
+- `docs/informe/` — informe final en PDF
