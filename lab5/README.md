@@ -72,11 +72,15 @@ Con Q = 1 el timbrado supera los 50 µV que la norma IEC 60601-2-25 admite en el
 ## Estructura
 
 ```
+sim/Lab5_G09_final.asc                Esquemático de LTspice de la cadena completa
 data/ECG_G09.txt                      ECG sintético del grupo (6 s, 92 lpm, pico R de 1 mV)
 analysis.py                           Verificación de la cadena, FFT, RR/FC y figuras
+docs/capturas/                        Capturas de LTspice usadas como evidencia en el informe
 docs/figuras/Fig_notch_60Hz_G09.png   Figura 11: red doble T y respuesta del notch
 docs/figuras/Fig_notch_morfologia_G09.png   Figura 12: efecto del notch sobre el latido
 ```
+
+Las capturas de `docs/capturas/` corresponden al esquemático (`fig2`), la señal de entrada (`fig3`), la salida del amplificador (`fig4`), su espectro (`fig5`), la comparación entrada-salida del filtro (`fig6`), el espectro de la salida (`fig7`) y el registro de las mediciones `.meas` (`fig8`).
 
 ## Reproducir
 
@@ -89,8 +93,20 @@ Imprime todas las mediciones y regenera las dos figuras en `docs/figuras/`. Requ
 
 El cálculo no usa LTspice: interpola el archivo PWL igual que la fuente del simulador, aplica Gd = 1010 y la función de transferencia del Sallen-Key, y mide sobre la ventana de 1 a 6 s que pide la guía. Sirve como verificación independiente de los valores leídos con cursores en el simulador.
 
+## Mediciones `.meas` del simulador
+
+El esquemático trae las directivas `.meas` que reemplazaron la lectura con cursores. Los valores del simulador y los del recálculo coinciden:
+
+| Magnitud | LTspice (`.meas`) | `analysis.py` |
+|---|---|---|
+| Vmax en V(ina) | 1,10989 V | 1,1100 V |
+| Vmax en V(out) | 951,87 mV | 952,07 mV |
+| Instantes de los picos R | 1,15815 · 1,81043 · 2,46259 · 3,11471 · 3,76685 s | 1,15815 · 1,81040 · 2,46260 · 3,11470 · 3,76685 s |
+| Frecuencia cardiaca | 92,00004 lpm | 92,000 lpm |
+
+Una salvedad sobre `rpk_diff`: el registro devuelve 1,0099 mV, pero `Vmax_ina / Gd` da 1,0989 mV y el recálculo coincide con esto último. La directiva conviene escribirla como `.meas TRAN Rpk_diff MAX V(inp,inm) FROM 1 TO 6`, con la forma de dos nodos, en lugar de la resta `V(inp)-V(inm)`.
+
 ## Pendiente
 
-- `sim/Lab5_G09.asc` — esquemático de LTspice de la cadena completa
 - `sim/Lab5_G09.cir` — netlist de ngspice usada en la verificación
 - `docs/informe/` — informe final en PDF
